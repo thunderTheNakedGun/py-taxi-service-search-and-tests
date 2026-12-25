@@ -48,6 +48,15 @@ class DriverNameSearchForm(forms.Form):
     )
 
 
+class CarByModelSearchForm(forms.Form):
+    model = forms.CharField(
+        max_length=255,
+        required=False,
+        label="",
+        widget=forms.TextInput(attrs={"placeholder": "Search by model"}),
+    )
+
+
 def validate_license_number(
     license_number,
 ):  # regex validation is also possible here
