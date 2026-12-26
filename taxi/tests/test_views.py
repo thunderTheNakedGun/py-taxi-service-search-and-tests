@@ -212,7 +212,7 @@ class PaginationTests(ViewTestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        for number in range(5):
+        for number in reversed(range(5)):
             Car.objects.create(
                 model=f"Model {number}", manufacturer=cls.manufacturer
             )
@@ -232,15 +232,33 @@ class PaginationTests(ViewTestCase):
 
                 self.assertEqual(len(response.context[context_name]), 5)
 
-    def test_second_page_has_the_rest(self):
-        for name, context_name in (
-            ("taxi:car-list", "car_list"),
-            ("taxi:driver-list", "driver_list"),
+    def test_pages_follow_the_ordering(self):
+        for name, context_name, attribute, expected in (
+            (
+                "taxi:car-list",
+                "car_list",
+                "model",
+                ["Camry"] + [f"Model {number}" for number in range(5)],
+            ),
+            (
+                "taxi:driver-list",
+                "driver_list",
+                "username",
+                ["admin"]
+                + [f"driver{number}" for number in range(4)]
+                + ["other"],
+            ),
         ):
             with self.subTest(name=name):
-                response = self.client.get(reverse(name), {"page": 2})
+                found = []
+                for page in (1, 2):
+                    response = self.client.get(reverse(name), {"page": page})
+                    found += [
+                        getattr(item, attribute)
+                        for item in response.context[context_name]
+                    ]
 
-                self.assertEqual(len(response.context[context_name]), 1)
+                self.assertEqual(found, expected)
 
 
 class EmptyStateTests(TestCase):
