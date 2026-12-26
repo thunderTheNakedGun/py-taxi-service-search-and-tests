@@ -10,12 +10,15 @@ MANUFACTURER_LIST_URL = reverse("taxi:manufacturer-list")
 
 
 class SearchTestCase(TestCase):
-    def setUp(self):
-        self.user = get_user_model().objects.create_user(
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user(
             username="admin",
             password="test-password",
             license_number="ADM00000",
         )
+
+    def setUp(self):
         self.client.force_login(self.user)
 
     def search(self, url, context_name, attribute, **params):
@@ -28,8 +31,9 @@ class SearchTestCase(TestCase):
 
 
 class DriverSearchTests(SearchTestCase):
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
         for number, username in enumerate(("john_smith", "Johnny", "kate")):
             get_user_model().objects.create_user(
                 username=username,
@@ -69,8 +73,9 @@ class DriverSearchTests(SearchTestCase):
 
 
 class CarSearchTests(SearchTestCase):
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
         manufacturer = Manufacturer.objects.create(
             name="Toyota", country="Japan"
         )
@@ -106,8 +111,9 @@ class CarSearchTests(SearchTestCase):
 
 
 class ManufacturerSearchTests(SearchTestCase):
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
         for name in ("Ford", "Land Rover", "Rover", "Toyota"):
             Manufacturer.objects.create(name=name, country="Country")
 
