@@ -203,6 +203,7 @@ class TemplateTests(ViewTestCase):
     def test_driver_list_marks_only_current_user(self):
         response = self.client.get(reverse("taxi:driver-list"))
 
+        self.assertContains(response, self.other.get_absolute_url())
         self.assertContains(response, "(Me)", count=1)
         self.assertContains(response, "admin  (Me)")
 
